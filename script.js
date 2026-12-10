@@ -33,6 +33,19 @@ const moduleLessons = [
   { id: "lesson-5", title: "MODULE 5 – ADVANCED DATA SCIENCE APPLICATIONS" }
 ];
 
+const cloudComputingLessons = [
+  { id: "cloud-lesson-1", title: "MODULE 1 – CLOUD COMPUTING FUNDAMENTALS", description: "Cloud service models, deployment models, and core architecture concepts." },
+  { id: "cloud-lesson-2", title: "MODULE 2 – VIRTUALIZATION & CLOUD INFRASTRUCTURE", description: "Virtual machines, hypervisors, compute, storage, and networking foundations." },
+  { id: "cloud-lesson-3", title: "MODULE 3 – CLOUD STORAGE & NETWORKING", description: "Cloud storage services, virtual networks, content delivery, and connectivity." },
+  { id: "cloud-lesson-4", title: "MODULE 4 – CLOUD SECURITY & IAM", description: "Identity and access management, security controls, and shared responsibility." },
+  { id: "cloud-lesson-5", title: "MODULE 5 – CONTAINERS, KUBERNETES & SERVERLESS", description: "Container workflows, orchestration, serverless computing, and cloud-native design." }
+];
+
+const subjectTracks = {
+  "data-science": moduleLessons,
+  "cloud-computing": cloudComputingLessons
+};
+
 const moduleResourceFiles = [
   { id: "module-1-descriptive-analysis", title: "Descriptive Analysis", name: "Descriptive Analysis.1", url: "resources/module-1/descriptive-analysis.pdf" },
   { id: "module-1-diagnostic-analytics", title: "Diagnostic Analytics", name: "Diagnostic Analytics.1", url: "resources/module-1/diagnostic-analytics.pdf" },
@@ -100,6 +113,24 @@ const tools = [
   { name: "Apache Spark", category: "Big Data", icon: "fa-solid fa-bolt", description: "A large-scale distributed engine for data processing and analytics.", url: "https://spark.apache.org/", docs: "https://spark.apache.org/docs/latest/" }
 ];
 
+tools.push(
+  { name: "SQL & PostgreSQL", category: "Data Analysis", icon: "fa-solid fa-database", description: "Query, join, and analyze structured data with SQL.", url: "https://www.postgresql.org/", docs: "https://www.postgresql.org/docs/" },
+  { name: "Exploratory Data Analysis", category: "Data Analysis", icon: "fa-solid fa-magnifying-glass-chart", description: "Inspect, summarize, and visualize datasets to uncover patterns and data quality issues.", url: "https://pandas.pydata.org/docs/getting_started/intro_tutorials/", docs: "https://pandas.pydata.org/docs/getting_started/intro_tutorials/" },
+  { name: "Statistics", category: "Statistics", icon: "fa-solid fa-chart-simple", description: "Build foundations in descriptive statistics, probability, sampling, and inference.", url: "https://www.openintro.org/book/os/", docs: "https://www.openintro.org/book/os/" },
+  { name: "Matplotlib", category: "Visualization", icon: "fa-solid fa-chart-line", description: "Create static, animated, and interactive visualizations in Python.", url: "https://matplotlib.org/", docs: "https://matplotlib.org/stable/users/index.html" }
+);
+
+const cloudComputingTools = [
+  { name: "Virtualization", category: "Cloud Fundamentals", icon: "fa-solid fa-server", description: "Learn virtual machines, hypervisors, and the foundations of virtual infrastructure.", url: "https://learn.microsoft.com/en-us/virtualization/", docs: "https://learn.microsoft.com/en-us/virtualization/" },
+  { name: "Docker", category: "Containers", icon: "fa-brands fa-docker", description: "Build, package, and run applications in portable containers.", url: "https://www.docker.com/", docs: "https://docs.docker.com/" },
+  { name: "Kubernetes", category: "Containers", icon: "fa-solid fa-dharmachakra", description: "Deploy, scale, and manage containerized applications.", url: "https://kubernetes.io/", docs: "https://kubernetes.io/docs/home/" },
+  { name: "Cloud Architecture", category: "Architecture", icon: "fa-solid fa-diagram-project", description: "Explore cloud architecture patterns and well-architected design principles.", url: "https://aws.amazon.com/architecture/", docs: "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html" },
+  { name: "Identity & Access Management", category: "Security & IAM", icon: "fa-solid fa-user-shield", description: "Manage identities, permissions, and least-privilege access in the cloud.", url: "https://aws.amazon.com/iam/", docs: "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html" },
+  { name: "AWS Lambda", category: "Serverless", icon: "fa-solid fa-bolt", description: "Build event-driven applications with serverless compute.", url: "https://aws.amazon.com/lambda/", docs: "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html" },
+  { name: "Azure CLI", category: "CLI & Infrastructure as Code", icon: "fa-solid fa-terminal", description: "Create and manage Azure resources from the command line.", url: "https://learn.microsoft.com/en-us/cli/azure/", docs: "https://learn.microsoft.com/en-us/cli/azure/" },
+  { name: "Terraform", category: "CLI & Infrastructure as Code", icon: "fa-solid fa-code", description: "Provision cloud infrastructure using declarative infrastructure as code.", url: "https://www.hashicorp.com/products/terraform", docs: "https://developer.hashicorp.com/terraform/docs" }
+];
+
 const resources = [
   { title: "Python Official Documentation", description: "Official language documentation, tutorials, library references, and guides.", language: "Python", type: "Documentation", url: "https://docs.python.org/3/" },
   { title: "Java Documentation", description: "Oracle documentation for Java development and APIs.", language: "Java", type: "Documentation", url: "https://docs.oracle.com/en/java/" },
@@ -129,6 +160,9 @@ const resources = [
 ];
 
 let selectedModuleId = null;
+let selectedSubjectTrack = "data-science";
+let selectedModuleByTrack = { "data-science": null, "cloud-computing": null };
+let selectedToolTrack = "data-science";
 let selectedModuleResourceId = null;
 let viewerState = { zoom: 1, rotation: 0, flip: 1 };
 let modulePdfDocument = null;
@@ -330,6 +364,16 @@ function bindSidebar() {
 
 }
 
+function getSubjectLessons(track = selectedSubjectTrack) {
+  return subjectTracks[track] || moduleLessons;
+}
+
+function getSubjectLesson(lessonId) {
+  return Object.values(subjectTracks)
+    .flat()
+    .find((lesson) => lesson.id === lessonId);
+}
+
 function showSection(sectionId) {
   document.querySelectorAll(".page-section").forEach((section) => {
     section.classList.toggle("active", section.id === sectionId);
@@ -341,11 +385,12 @@ function showSection(sectionId) {
 
   const titleMap = {
     home: "DATA SCIENCE DIGITAL LIBRARY",
-    modules: "MODULES",
+    modules: "SUBJECTS",
     labs: "LAB EXPERIMENTS",
     projects: "PROJECTS",
     assignments: "ASSIGNMENTS",
-    tools: "DATA SCIENCE TOOLS",
+    tools: "SKILLS & TOOLS",
+    hackathons: "HACKATHONS",
     resources: "LEARNING RESOURCES",
     profile: "STUDENT PROFILE"
   };
@@ -370,6 +415,28 @@ function renderIdentityStatus() {
 ------------------------------ */
 
 function bindModuleFeatures() {
+  document.querySelectorAll("[data-subject-track]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const nextTrack = button.dataset.subjectTrack;
+      if (nextTrack === selectedSubjectTrack) return;
+
+      selectedModuleByTrack[selectedSubjectTrack] = selectedModuleId;
+      selectedSubjectTrack = nextTrack;
+      selectedModuleId = selectedModuleByTrack[nextTrack]
+        || getSubjectLessons(nextTrack)[0].id;
+      selectedModuleResourceId = null;
+      modulePdfDocument = null;
+      modulePdfDocumentId = null;
+      modulePageNumber = 1;
+      document.querySelectorAll("[data-subject-track]").forEach((trackButton) => {
+        const isActive = trackButton.dataset.subjectTrack === selectedSubjectTrack;
+        trackButton.classList.toggle("active", isActive);
+        trackButton.setAttribute("aria-pressed", String(isActive));
+      });
+      renderModules();
+    });
+  });
+
   const moduleResourceBack = document.getElementById("moduleResourceBack");
   if (moduleResourceBack) {
     moduleResourceBack.addEventListener("click", () => {
@@ -389,17 +456,22 @@ function bindModuleFeatures() {
 function renderModules() {
   const modules = getData(KEYS.modules, []);
   const list = document.getElementById("moduleList");
+  const lessons = getSubjectLessons();
+  const trackName = selectedSubjectTrack === "cloud-computing" ? "Cloud Computing" : "Data Science";
 
-  if (!selectedModuleId) {
-    selectedModuleId = moduleLessons[0].id;
-  } else if (!moduleLessons.some((lesson) => lesson.id === selectedModuleId)
-      && !modules.some((module) => module.id === selectedModuleId)) {
-    selectedModuleId = moduleLessons[0].id;
+  if (!selectedModuleId || (!lessons.some((lesson) => lesson.id === selectedModuleId)
+      && (selectedSubjectTrack !== "data-science" || !modules.some((module) => module.id === selectedModuleId)))) {
+    selectedModuleId = lessons[0].id;
   }
+  selectedModuleByTrack[selectedSubjectTrack] = selectedModuleId;
+  document.getElementById("subjectModuleHeading").textContent = `${trackName} Modules`;
 
-  const lessonItems = moduleLessons.map((lesson) => {
-    const uploaded = modules.find((module) => module.id === lesson.id);
+  const lessonItems = lessons.map((lesson) => {
+    const uploaded = selectedSubjectTrack === "data-science"
+      ? modules.find((module) => module.id === lesson.id)
+      : null;
     const resourceCount = getModuleResourceFiles(lesson.id).length;
+    const lessonNumber = lesson.id.slice(-1);
 
     return `
     <article class="list-item module-lesson ${lesson.id === selectedModuleId ? "selected" : ""}">
@@ -407,7 +479,7 @@ function renderModules() {
         <i class="${uploaded ? fileIcon(uploaded) : "fa-regular fa-file-pdf"}"></i>
         <span>${escapeHTML(lesson.title)}</span>
       </button>
-      <small>${uploaded ? `PDF available · ${formatFileSize(uploaded.size)}` : (resourceCount ? `${resourceCount} PDF files available in Module ${lesson.id.slice(-1)}` : "No PDF resources available yet")}</small>
+      <small>${uploaded ? `PDF available · ${formatFileSize(uploaded.size)}` : (resourceCount ? `${resourceCount} PDF files available in Module ${lessonNumber}` : (lesson.description || "No PDF resources available yet"))}</small>
       <div class="list-actions">
         <button class="icon-btn module-view" data-id="${lesson.id}" title="${uploaded ? "View in flip-book" : "Select lesson"}"><i class="fa-solid fa-eye"></i></button>
         ${uploaded ? `
@@ -418,7 +490,9 @@ function renderModules() {
   `;
   }).join("");
 
-  const legacyModules = modules.filter((module) => !moduleLessons.some((lesson) => lesson.id === module.id));
+  const legacyModules = selectedSubjectTrack === "data-science"
+    ? modules.filter((module) => !moduleLessons.some((lesson) => lesson.id === module.id))
+    : [];
   const legacyItems = legacyModules.map((module) => `
     <article class="list-item ${module.id === selectedModuleId ? "selected" : ""}">
       <button class="list-item-title select-module" data-id="${module.id}" title="Select ${escapeHTML(module.name)}">
@@ -437,17 +511,14 @@ function renderModules() {
   const resourceBackButton = document.getElementById("moduleResourceBack");
   resourceBackButton.classList.toggle("hidden", !selectedModuleResourceId);
   if (selectedModuleResourceId) {
-    const selectedLesson = moduleLessons.find((lesson) => lesson.id === selectedModuleId);
-    resourceBackButton.innerHTML = `<i class="fa-solid fa-arrow-left"></i> All ${escapeHTML(selectedLesson?.title || "module")} resources`;
-  }
-  if (selectedModuleResourceId) {
-    const selectedLesson = moduleLessons.find((lesson) => lesson.id === selectedModuleId);
+    const selectedLesson = getSubjectLesson(selectedModuleId);
     resourceBackButton.innerHTML = `<i class="fa-solid fa-arrow-left"></i> All ${escapeHTML(selectedLesson?.title || "module")} resources`;
   }
 
   list.querySelectorAll(".select-module").forEach((button) => {
     button.addEventListener("click", () => {
       selectedModuleId = button.dataset.id;
+      selectedModuleByTrack[selectedSubjectTrack] = selectedModuleId;
       selectedModuleResourceId = null;
       viewerState = { zoom: 1, rotation: 0, flip: 1 };
       modulePageNumber = 1;
@@ -460,6 +531,7 @@ function renderModules() {
   list.querySelectorAll(".module-view").forEach((button) => {
     button.addEventListener("click", () => {
       selectedModuleId = button.dataset.id;
+      selectedModuleByTrack[selectedSubjectTrack] = selectedModuleId;
       selectedModuleResourceId = null;
       modulePageNumber = 1;
       modulePdfDocument = null;
@@ -476,7 +548,7 @@ function renderModules() {
   });
 
   const selected = modules.find((module) => module.id === selectedModuleId);
-  renderModulePreview(selected, moduleLessons.find((lesson) => lesson.id === selectedModuleId));
+  renderModulePreview(selectedSubjectTrack === "data-science" ? selected : null, getSubjectLesson(selectedModuleId));
   updateStatistics();
 }
 
@@ -535,6 +607,19 @@ function renderModulePreview(moduleItem, lesson) {
         renderModulePreview(null, lesson);
       });
     });
+    return;
+  }
+
+  if (selectedSubjectTrack === "cloud-computing" && lesson) {
+    modulePdfRenderToken += 1;
+    preview.innerHTML = `
+      <div class="empty-preview">
+        <i class="fa-solid fa-cloud"></i>
+        <h3>${escapeHTML(lesson.title)}</h3>
+        <p>${escapeHTML(lesson.description)}</p>
+        <p>Cloud Computing learning files for this module have not been added yet.</p>
+      </div>
+    `;
     return;
   }
 
@@ -764,7 +849,7 @@ function controlViewer(action) {
     return;
   }
 
-  renderModulePreview(moduleItem, moduleLessons.find((lesson) => lesson.id === selectedModuleId));
+  renderModulePreview(moduleItem, getSubjectLesson(selectedModuleId));
 }
 
 /* -----------------------------
@@ -1180,6 +1265,20 @@ function bindToolAndResourceFilters() {
     document.getElementById(id).addEventListener("change", renderTools);
   });
 
+  document.querySelectorAll("[data-tool-track]").forEach((button) => {
+    button.addEventListener("click", () => {
+      selectedToolTrack = button.dataset.toolTrack;
+      document.querySelectorAll("[data-tool-track]").forEach((trackButton) => {
+        const isActive = trackButton.dataset.toolTrack === selectedToolTrack;
+        trackButton.classList.toggle("active", isActive);
+        trackButton.setAttribute("aria-pressed", String(isActive));
+      });
+      document.getElementById("toolSearch").value = "";
+      document.getElementById("toolCategoryFilter").value = "All";
+      renderTools();
+    });
+  });
+
   ["resourceSearch", "resourceLanguageFilter", "resourceTypeFilter"].forEach((id) => {
     document.getElementById(id).addEventListener("input", renderResources);
     document.getElementById(id).addEventListener("change", renderResources);
@@ -1188,9 +1287,20 @@ function bindToolAndResourceFilters() {
 
 function renderTools() {
   const search = document.getElementById("toolSearch").value.toLowerCase().trim();
-  const category = document.getElementById("toolCategoryFilter").value;
+  const toolSet = selectedToolTrack === "cloud-computing" ? cloudComputingTools : tools;
+  const categoryFilter = document.getElementById("toolCategoryFilter");
+  const selectedCategory = categoryFilter.value;
+  const categories = [...new Set(toolSet.map((tool) => tool.category))].sort();
+  categoryFilter.innerHTML = `<option value="All">All Categories</option>${categories.map((categoryName) => `
+    <option value="${escapeHTML(categoryName)}">${escapeHTML(categoryName)}</option>
+  `).join("")}`;
+  categoryFilter.value = categories.includes(selectedCategory) ? selectedCategory : "All";
+  const category = categoryFilter.value;
+  document.querySelector("#tools .section-heading h2").textContent = selectedToolTrack === "cloud-computing"
+    ? "Cloud Computing Skills & Tools"
+    : "Data Science Skills & Tools";
 
-  const filtered = tools.filter((tool) => {
+  const filtered = toolSet.filter((tool) => {
     const matchesSearch = `${tool.name} ${tool.description} ${tool.category}`.toLowerCase().includes(search);
     const matchesCategory = category === "All" || tool.category === category;
     return matchesSearch && matchesCategory;
@@ -1302,7 +1412,8 @@ function renderAll() {
 }
 
 function updateStatistics() {
-  document.getElementById("moduleCount").textContent = getData(KEYS.modules, []).length;
+  document.getElementById("moduleCount").textContent =
+    moduleLessons.length + cloudComputingLessons.length;
   document.getElementById("labCount").textContent = getData(KEYS.labs, []).length;
   document.getElementById("assignmentCount").textContent = getData(KEYS.assignments, []).length;
 }

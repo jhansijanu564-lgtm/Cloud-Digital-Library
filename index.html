@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Data Science Digital Library dashboard" />
-  <title>DATA SCIENCE DIGITAL LIBRARY</title>
+  <meta name="description" content="Cloud Digital Library dashboard" />
+  <title>CLOUD DIGITAL LIBRARY</title>
 
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
   <link
@@ -35,7 +35,7 @@
           <i class="fa-solid fa-house"></i><span>Home</span>
         </button>
         <button class="nav-item" data-section="modules">
-          <i class="fa-solid fa-book-open"></i><span>Modules</span>
+          <i class="fa-solid fa-book-open"></i><span>Subjects</span>
         </button>
         <button class="nav-item" data-section="labs">
           <i class="fa-solid fa-flask"></i><span>Lab Experiments</span>
@@ -48,6 +48,9 @@
         </button>
         <button class="nav-item" data-section="tools">
           <i class="fa-solid fa-screwdriver-wrench"></i><span>Tools</span>
+        </button>
+        <button class="nav-item" data-section="hackathons">
+          <i class="fa-solid fa-trophy"></i><span>Hackathons</span>
         </button>
         <button class="nav-item" data-section="resources">
           <i class="fa-solid fa-folder-tree"></i><span>Resources</span>
@@ -64,10 +67,10 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">Academic Dashboard</p>
-        <h1 id="pageTitle">DATA SCIENCE DIGITAL LIBRARY</h1>
+        <h1 id="pageTitle">CLOUD DIGITAL LIBRARY</h1>
       </div>
       <div class="topbar-actions">
-        <img class="topbar-logo" src="library-logo.jpg" alt="Data Science Digital Library logo" />
+        <img class="topbar-logo" src="library-logo.jpg" alt="Cloud Digital Library logo" />
       </div>
     </header>
 
@@ -95,7 +98,7 @@
       <div class="stats-grid">
         <article class="stat-card">
           <i class="fa-solid fa-book-open"></i>
-          <div><span id="moduleCount">0</span><p>Modules</p></div>
+          <div><span id="moduleCount">10</span><p>Subject Modules</p></div>
         </article>
         <article class="stat-card">
           <i class="fa-solid fa-flask"></i>
@@ -114,8 +117,8 @@
       <div class="dashboard-grid">
         <article class="dashboard-card">
           <i class="fa-solid fa-book-open"></i>
-          <h3>Modules</h3>
-          <p>Browse organized learning materials, notes, presentations, and documents.</p>
+          <h3>Subjects</h3>
+          <p>Explore Cloud Computing and Data Science modules and learning materials.</p>
           <button class="btn btn-outline go-section" data-target="modules">Open Section</button>
         </article>
         <article class="dashboard-card">
@@ -139,8 +142,14 @@
         <article class="dashboard-card">
           <i class="fa-solid fa-screwdriver-wrench"></i>
           <h3>Tools</h3>
-          <p>Access useful programming, visualization, machine learning, and data tools.</p>
+          <p>Explore skills and tools for Cloud Computing and Data Science.</p>
           <button class="btn btn-outline go-section" data-target="tools">Open Section</button>
+        </article>
+        <article class="dashboard-card">
+          <i class="fa-solid fa-trophy"></i>
+          <h3>Hackathons</h3>
+          <p>Find platforms and events where you can build projects with a team.</p>
+          <button class="btn btn-outline go-section" data-target="hackathons">Explore Hackathons</button>
         </article>
         <article class="dashboard-card">
           <i class="fa-solid fa-folder-tree"></i>
@@ -175,19 +184,30 @@
       </section>
     </section>
 
-    <!-- MODULES -->
+    <!-- SUBJECTS -->
     <section class="page-section" id="modules">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Learning Materials</p>
-          <h2>Modules</h2>
-          <p>Choose a lesson to read facing pages in the book-style viewer. Click the left or right page to turn the spread.</p>
+          <p class="eyebrow">Learning Tracks</p>
+          <h2>Subjects</h2>
+          <p>Choose Cloud Computing or Data Science to explore its five modules.</p>
         </div>
+      </div>
+
+      <div class="track-selector" role="group" aria-label="Choose a subject">
+        <button class="track-option active" type="button" data-subject-track="data-science" aria-pressed="true">
+          <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+          <span><strong>Data Science</strong><small>Analytics, statistics, and machine learning</small></span>
+        </button>
+        <button class="track-option" type="button" data-subject-track="cloud-computing" aria-pressed="false">
+          <i class="fa-solid fa-cloud" aria-hidden="true"></i>
+          <span><strong>Cloud Computing</strong><small>Infrastructure, platforms, and cloud services</small></span>
+        </button>
       </div>
 
       <div class="two-column-layout">
         <aside class="content-panel">
-          <h3><i class="fa-solid fa-list"></i> Module Contents</h3>
+          <h3 id="subjectModuleHeading"><i class="fa-solid fa-list"></i> Data Science Modules</h3>
           <div id="moduleList" class="file-list"></div>
         </aside>
 
@@ -383,26 +403,76 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">Developer Toolkit</p>
-          <h2>Data Science Tools</h2>
-          <p>Open trusted tools and official documentation in a new tab.</p>
+          <h2>Skills &amp; Tools</h2>
+          <p>Select a track to explore its skills, tools, and official documentation.</p>
         </div>
+      </div>
+
+      <div class="track-selector" role="group" aria-label="Choose a skills and tools track">
+        <button class="track-option active" type="button" data-tool-track="data-science" aria-pressed="true">
+          <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+          <span><strong>Data Science</strong><small>Programming, analysis, and machine learning</small></span>
+        </button>
+        <button class="track-option" type="button" data-tool-track="cloud-computing" aria-pressed="false">
+          <i class="fa-solid fa-cloud" aria-hidden="true"></i>
+          <span><strong>Cloud Computing</strong><small>Cloud platforms, infrastructure, and operations</small></span>
+        </button>
       </div>
 
       <div class="filter-bar">
         <input id="toolSearch" type="search" placeholder="Search tools..." aria-label="Search tools" />
         <select id="toolCategoryFilter" aria-label="Filter tools by category">
           <option value="All">All Categories</option>
-          <option value="Language">Language</option>
-          <option value="Notebook">Notebook</option>
-          <option value="Development">Development</option>
-          <option value="Machine Learning">Machine Learning</option>
-          <option value="Data Analysis">Data Analysis</option>
-          <option value="Visualization">Visualization</option>
-          <option value="Big Data">Big Data</option>
         </select>
       </div>
 
       <div id="toolList" class="content-card-grid"></div>
+    </section>
+
+    <!-- HACKATHONS -->
+    <section class="page-section" id="hackathons">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Build Together</p>
+          <h2>Hackathons</h2>
+          <p>Discover hackathon communities, competitions, and student innovation events.</p>
+        </div>
+      </div>
+
+      <div class="content-card-grid">
+        <article class="content-card">
+          <div class="tag-row"><span class="tag">Hackathon Platform</span></div>
+          <h3>Devpost</h3>
+          <p>Browse online and in-person hackathons, explore projects, and find events by topic.</p>
+          <div class="action-row">
+            <a class="btn btn-primary" href="https://devpost.com/hackathons" target="_blank" rel="noopener noreferrer">Find Hackathons</a>
+          </div>
+        </article>
+        <article class="content-card">
+          <div class="tag-row"><span class="tag">Student Community</span></div>
+          <h3>Major League Hacking</h3>
+          <p>Explore student hackathons, community events, and resources for participants.</p>
+          <div class="action-row">
+            <a class="btn btn-primary" href="https://mlh.io/seasons/2026/events" target="_blank" rel="noopener noreferrer">Explore Events</a>
+          </div>
+        </article>
+        <article class="content-card">
+          <div class="tag-row"><span class="tag">Data Science</span></div>
+          <h3>Kaggle Competitions</h3>
+          <p>Practice data science skills by solving real-world machine learning challenges.</p>
+          <div class="action-row">
+            <a class="btn btn-primary" href="https://www.kaggle.com/competitions" target="_blank" rel="noopener noreferrer">Browse Competitions</a>
+          </div>
+        </article>
+        <article class="content-card">
+          <div class="tag-row"><span class="tag">India · Student Innovation</span></div>
+          <h3>Smart India Hackathon</h3>
+          <p>Explore the official national initiative for student innovation and problem solving.</p>
+          <div class="action-row">
+            <a class="btn btn-primary" href="https://www.sih.gov.in/" target="_blank" rel="noopener noreferrer">Visit Official Site</a>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- RESOURCES -->
@@ -479,7 +549,7 @@
       </div>
     </section>
 
-    <footer>© 2026 M. Jhansi | Data Science Digital Library</footer>
+    <footer>© 2026 M. Jhansi | Cloud Digital Library</footer>
   </main>
 
   <!-- MODAL -->
