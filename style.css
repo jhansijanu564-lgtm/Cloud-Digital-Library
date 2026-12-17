@@ -61,6 +61,10 @@ a:focus-visible {
   display: none !important;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Sidebar */
 .sidebar {
   position: fixed;
@@ -77,6 +81,7 @@ a:focus-visible {
   color: var(--white);
   transition: width 0.3s ease;
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .sidebar.collapsed {
@@ -183,8 +188,72 @@ a:focus-visible {
   font-weight: 700;
 }
 
+.nav-chevron {
+  margin-left: auto;
+  font-size: 0.72rem !important;
+  transition: transform 0.2s ease;
+}
+
+.nav-parent[aria-expanded="true"] .nav-chevron,
+.nav-subject-item[aria-expanded="true"] .nav-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-submenu {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 4px 12px;
+}
+
+.nav-submenu[hidden] {
+  display: none;
+}
+
+.nav-submenu-nested {
+  margin-left: 18px;
+}
+
+.nav-subitem {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e4ebf3;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.nav-subitem:hover,
+.nav-subitem.active {
+  background: var(--cyan);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.nav-subject-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-subject-item > i:first-child {
+  width: 20px;
+  text-align: center;
+}
+
+.nav-section-item {
+  padding-left: 12px;
+}
+
 .sidebar.collapsed .sidebar-label,
-.sidebar.collapsed .nav-item span {
+.sidebar.collapsed .nav-item span,
+.sidebar.collapsed .nav-subitem span,
+.sidebar.collapsed .nav-chevron {
   display: none;
 }
 
@@ -426,6 +495,122 @@ a:focus-visible {
 .section-heading p:not(.eyebrow) {
   margin: 0;
   color: var(--gray-500);
+}
+
+.subject-module-panel {
+  width: min(560px, 100%);
+  margin-top: 8px;
+}
+
+.score-chart-card {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.score-chart-card canvas {
+  display: block;
+  width: min(100%, 520px);
+  height: 350px;
+  margin: 10px auto 18px;
+}
+
+.usage-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  text-align: left;
+}
+
+.usage-legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--gray-500);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.usage-legend-swatch {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 3px;
+}
+
+.score-details {
+  width: min(100%, 880px);
+  margin: 24px 0 0 auto;
+}
+
+.score-details h3 {
+  margin: 0 0 14px;
+}
+
+.score-breakdown {
+  display: grid;
+  gap: 12px;
+}
+
+.score-category {
+  padding: 16px 18px;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.score-category-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.score-category-heading h4 {
+  flex: 1;
+  margin: 0;
+}
+
+.score-category-heading strong {
+  color: var(--navy);
+}
+
+.score-category-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 20px;
+  margin-top: 10px;
+  color: var(--gray-500);
+  font-size: 0.88rem;
+}
+
+.score-category-metrics strong {
+  color: var(--navy);
+}
+
+.score-progress {
+  height: 8px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--gray-100);
+}
+
+.score-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.score-no-data,
+.score-data-note {
+  margin: 9px 0 0;
+  color: var(--gray-500);
+  font-size: 0.86rem;
+}
+
+.score-data-note {
+  text-align: right;
+  line-height: 1.5;
 }
 
 .track-selector {
@@ -1415,6 +1600,11 @@ footer {
     display: none;
   }
 
+  .sidebar .nav-subitem span,
+  .sidebar .nav-chevron {
+    display: none;
+  }
+
   .sidebar .student-summary {
     justify-content: center;
     padding-inline: 0;
@@ -1423,6 +1613,25 @@ footer {
   .sidebar .nav-item {
     justify-content: center;
     padding-inline: 0;
+  }
+
+  .sidebar.mobile-expanded {
+    z-index: 40;
+    width: min(var(--sidebar-expanded), 85vw);
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar.mobile-expanded .sidebar-label,
+  .sidebar.mobile-expanded .nav-item span,
+  .sidebar.mobile-expanded .nav-subitem span,
+  .sidebar.mobile-expanded .nav-chevron {
+    display: block;
+  }
+
+  .sidebar.mobile-expanded .nav-item,
+  .sidebar.mobile-expanded .nav-subject-item {
+    justify-content: flex-start;
+    padding-inline: 14px;
   }
 
   .sidebar.collapsed {
@@ -1481,6 +1690,10 @@ footer {
 
 @media (max-width: 460px) {
   .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .usage-legend {
     grid-template-columns: 1fr;
   }
 

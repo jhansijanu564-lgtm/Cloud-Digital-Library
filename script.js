@@ -10,7 +10,8 @@ const KEYS = {
   idCard: "dsdl_id_card",
   modules: "dsdl_modules",
   labs: "dsdl_labs",
-  assignments: "dsdl_assignments"
+  assignments: "dsdl_assignments",
+  usage: "dsdl_usage"
 };
 
 const defaultProfile = {
@@ -159,10 +160,21 @@ const resources = [
   { title: "Tableau Public", description: "Learn to create and publish interactive visualizations.", language: "Data Visualization", type: "Course", url: "https://public.tableau.com/" }
 ];
 
+const cloudComputingResources = [
+  { title: "AWS Documentation", description: "Official documentation for AWS cloud services and architecture.", language: "AWS", type: "Documentation", url: "https://docs.aws.amazon.com/" },
+  { title: "Microsoft Azure Documentation", description: "Guides and references for Azure infrastructure, services, and security.", language: "Azure", type: "Documentation", url: "https://learn.microsoft.com/azure/" },
+  { title: "Google Cloud Documentation", description: "Official guides for Google Cloud products and solutions.", language: "Google Cloud", type: "Documentation", url: "https://cloud.google.com/docs" },
+  { title: "Docker Documentation", description: "Official container build, networking, and deployment documentation.", language: "Docker", type: "Documentation", url: "https://docs.docker.com/" },
+  { title: "Kubernetes Documentation", description: "Learn Kubernetes concepts, workload management, and operations.", language: "Kubernetes", type: "Documentation", url: "https://kubernetes.io/docs/" },
+  { title: "Terraform Documentation", description: "Infrastructure as code concepts and provider documentation.", language: "Terraform", type: "Documentation", url: "https://developer.hashicorp.com/terraform/docs" },
+  { title: "Cloud Security Alliance", description: "Cloud security guidance, research, and best practices.", language: "Cloud Security", type: "Documentation", url: "https://cloudsecurityalliance.org/" },
+  { title: "Cloud Native Computing Foundation", description: "Cloud-native projects, training, and community resources.", language: "Cloud Native", type: "Open Source", url: "https://www.cncf.io/" }
+];
+
 let selectedModuleId = null;
 let selectedSubjectTrack = "data-science";
 let selectedModuleByTrack = { "data-science": null, "cloud-computing": null };
-let selectedToolTrack = "data-science";
+let activeSubjectTrack = "data-science";
 let selectedModuleResourceId = null;
 let viewerState = { zoom: 1, rotation: 0, flip: 1 };
 let modulePdfDocument = null;
@@ -186,6 +198,15 @@ function initializeApp() {
   bindToolAndResourceFilters();
   bindModal();
   renderAll();
+  window.addEventListener("resize", () => {
+    if (document.getElementById("score")?.classList.contains("active")) renderScore();
+  });
+  window.addEventListener("storage", (event) => {
+    if ([KEYS.assignments, KEYS.usage].includes(event.key) &&
+      document.getElementById("score")?.classList.contains("active")) {
+      renderScore();
+    }
+  });
 }
 
 /* -----------------------------
@@ -351,17 +372,87 @@ function closeModal() {
 
 function bindSidebar() {
   document.getElementById("hamburger").addEventListener("click", () => {
-    document.getElementById("sidebar").classList.toggle("collapsed");
+    const sidebar = document.getElementById("sidebar");
+    if (window.innerWidth <= 760) sidebar.classList.toggle("mobile-expanded");
+    else sidebar.classList.toggle("collapsed");
   });
 
   document.querySelectorAll(".nav-item").forEach((button) => {
-    button.addEventListener("click", () => showSection(button.dataset.section));
+    if (button.dataset.section !== "subjects") {
+      button.addEventListener("click", () => showSection(button.dataset.section));
+    }
+  });
+
+  const subjectsButton = document.querySelector('.nav-item[data-section="subjects"]');
+  const subjectsSubmenu = document.getElementById("subjectsSubmenu");
+  subjectsButton.addEventListener("click", () => {
+    expandSidebarForNavigation();
+    const shouldExpand = subjectsSubmenu.hidden;
+    subjectsSubmenu.hidden = !shouldExpand;
+    subjectsButton.setAttribute("aria-expanded", String(shouldExpand));
+    if (!shouldExpand) {
+      document.querySelectorAll("[data-subject-nav]").forEach((subjectButton) => {
+        subjectButton.setAttribute("aria-expanded", "false");
+        document.getElementById(subjectButton.getAttribute("aria-controls")).hidden = true;
+      });
+    }
+    showSection("subjects");
   });
 
   document.querySelectorAll(".go-section").forEach((button) => {
     button.addEventListener("click", () => showSection(button.dataset.target));
   });
 
+  document.querySelectorAll("[data-subject-nav]").forEach((button) => {
+    button.addEventListener("click", () => {
+      expandSidebarForNavigation();
+      const subject = button.dataset.subjectNav;
+      const submenu = document.getElementById(button.getAttribute("aria-controls"));
+      const shouldExpand = submenu.hidden;
+      setActiveSubjectTrack(subject);
+      document.querySelectorAll("[data-subject-nav]").forEach((subjectButton) => {
+        const isCurrent = subjectButton === button;
+        subjectButton.setAttribute("aria-expanded", String(isCurrent && shouldExpand));
+        document.getElementById(subjectButton.getAttribute("aria-controls")).hidden = !isCurrent || !shouldExpand;
+      });
+      if (subject === "data-science") renderModules();
+      else renderCloudModules();
+      showSection(subject);
+    });
+  });
+
+  document.querySelectorAll("[data-subject-section]").forEach((button) => {
+    button.addEventListener("click", () => {
+      expandSidebarForNavigation();
+      const subject = button.dataset.subject;
+      setActiveSubjectTrack(subject);
+      const section = button.dataset.subjectSection;
+      const target = section === "modules" ? subject : section;
+      if (section === "modules") {
+        if (subject === "data-science") renderModules();
+        else renderCloudModules();
+      }
+      showSection(target);
+    });
+  });
+}
+
+function expandSidebarForNavigation() {
+  const sidebar = document.getElementById("sidebar");
+  if (window.innerWidth <= 760) sidebar.classList.add("mobile-expanded");
+  else sidebar.classList.remove("collapsed");
+}
+
+function setActiveSubjectTrack(subject) {
+  if (activeSubjectTrack !== subject) {
+    document.getElementById("toolSearch").value = "";
+    document.getElementById("toolCategoryFilter").value = "All";
+    document.getElementById("resourceSearch").value = "";
+    document.getElementById("resourceLanguageFilter").value = "All";
+    document.getElementById("resourceTypeFilter").value = "All";
+  }
+  activeSubjectTrack = subject;
+  selectedSubjectTrack = subject;
 }
 
 function getSubjectLessons(track = selectedSubjectTrack) {
@@ -375,27 +466,76 @@ function getSubjectLesson(lessonId) {
 }
 
 function showSection(sectionId) {
+  if (sectionId === "modules") {
+    sectionId = "subjects";
+    const subjectsSubmenu = document.getElementById("subjectsSubmenu");
+    subjectsSubmenu.hidden = false;
+    document.querySelector('.nav-item[data-section="subjects"]').setAttribute("aria-expanded", "true");
+  }
+
   document.querySelectorAll(".page-section").forEach((section) => {
     section.classList.toggle("active", section.id === sectionId);
   });
 
+  const isSubjectContent = ["data-science", "cloud-computing", "labs", "assignments", "tools", "resources"].includes(sectionId);
+  const selectedSubjectButton = document.querySelector(`[data-subject-nav="${activeSubjectTrack}"]`);
   document.querySelectorAll(".nav-item").forEach((item) => {
-    item.classList.toggle("active", item.dataset.section === sectionId);
+    item.classList.toggle("active", item.dataset.section === (isSubjectContent ? "subjects" : sectionId));
+  });
+
+  document.querySelectorAll("[data-subject-nav]").forEach((button) => {
+    button.classList.toggle("active", isSubjectContent && button === selectedSubjectButton);
+  });
+  document.querySelectorAll("[data-subject-section]").forEach((button) => {
+    const target = button.dataset.subjectSection === "modules" ? button.dataset.subject : button.dataset.subjectSection;
+    button.classList.toggle("active", isSubjectContent
+      && button.dataset.subject === activeSubjectTrack
+      && target === sectionId);
   });
 
   const titleMap = {
     home: "DATA SCIENCE DIGITAL LIBRARY",
-    modules: "SUBJECTS",
+    subjects: "SUBJECTS",
+    "data-science": "DATA SCIENCE",
+    "cloud-computing": "CLOUD COMPUTING",
     labs: "LAB EXPERIMENTS",
     projects: "PROJECTS",
     assignments: "ASSIGNMENTS",
     tools: "SKILLS & TOOLS",
     hackathons: "HACKATHONS",
     resources: "LEARNING RESOURCES",
+    internships: "INTERNSHIPS",
+    score: "USAGE SCORE",
     profile: "STUDENT PROFILE"
   };
 
   document.getElementById("pageTitle").textContent = titleMap[sectionId] || "DATA SCIENCE DIGITAL LIBRARY";
+  if (sectionId === "labs") {
+    document.querySelector("#labs .section-heading h2").textContent =
+      activeSubjectTrack === "cloud-computing" ? "Cloud Computing Lab Experiments" : "Data Science Lab Experiments";
+    document.querySelector("#labs .section-heading p:not(.eyebrow)").textContent =
+      activeSubjectTrack === "cloud-computing"
+        ? "Write and run cloud computing code, check its output, and document results."
+        : "Write and run code, check its output, and open the experiment repository on GitHub.";
+    document.querySelector("#labs [data-subject-content='data-science']").hidden =
+      activeSubjectTrack === "cloud-computing";
+    renderLabs();
+  }
+  if (sectionId === "assignments") {
+    document.querySelector("#assignments .section-heading h2").textContent =
+      activeSubjectTrack === "cloud-computing" ? "Cloud Computing Assignments" : "Data Science Assignments";
+    document.querySelector("#assignments .section-heading p:not(.eyebrow)").textContent =
+      activeSubjectTrack === "cloud-computing"
+        ? "Cloud Computing assignment materials."
+        : "Open the assignment PDFs for each module.";
+    document.querySelector("#assignments [data-subject-content='data-science']").hidden =
+      activeSubjectTrack === "cloud-computing";
+    document.getElementById("cloudAssignmentNotice").hidden =
+      activeSubjectTrack !== "cloud-computing";
+  }
+  if (sectionId === "tools") renderTools();
+  if (sectionId === "resources") renderResources();
+  if (sectionId === "score") renderScore();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -652,6 +792,36 @@ function renderModulePreview(moduleItem, lesson) {
     `;
     document.getElementById("previewModuleDownload").addEventListener("click", () => downloadStoredFile(moduleItem));
   }
+
+  if (!moduleItem) {
+    preview.innerHTML = `
+      <div class="empty-preview">
+        <i class="fa-solid fa-book-open"></i>
+        <p>${lesson ? "This lesson does not have any resources yet." : "Select a resource above to read it in the interactive viewer."}</p>
+      </div>
+    `;
+    return;
+  }
+
+  viewerTitle.textContent = moduleItem.title || moduleItem.name;
+  viewerTitle.hidden = false;
+  if (moduleItem.url || moduleItem.type?.includes("pdf") || /\.pdf$/i.test(moduleItem.name)) {
+    renderModulePdfPage(moduleItem);
+  } else if (moduleItem.type?.includes("image")) {
+    const transform = `scale(${viewerState.zoom}) rotate(${viewerState.rotation}deg) scaleX(${viewerState.flip})`;
+    preview.innerHTML = `<img src="${moduleItem.data}" alt="${escapeHTML(moduleItem.name)}" style="transform:${transform};" />`;
+  } else {
+    preview.innerHTML = `
+      <div class="empty-preview">
+        <i class="${fileIcon(moduleItem)}"></i>
+        <h3>${escapeHTML(moduleItem.name)}</h3>
+        <p>${escapeHTML(moduleItem.type || "Document")} · ${formatFileSize(moduleItem.size)}</p>
+        <p>This file type cannot be previewed directly in the browser. Use View or Download.</p>
+        <button class="btn btn-primary" id="previewModuleDownload">Download Module</button>
+      </div>
+    `;
+    document.getElementById("previewModuleDownload").addEventListener("click", () => downloadStoredFile(moduleItem));
+  }
 }
 
 async function renderModulePdfPage(moduleItem, turnDirection = "") {
@@ -882,6 +1052,7 @@ function saveLab() {
     id: id || uid(),
     title: existing?.title || `Coding Workspace Experiment ${labs.length + 1}`,
     number: existing?.number || String(labs.length + 1).padStart(2, "0"),
+    subject: existing?.subject || activeSubjectTrack,
     objective: existing?.objective || "",
     theory: existing?.theory || "",
     algorithm: existing?.algorithm || "",
@@ -920,7 +1091,9 @@ function clearLabForm() {
 }
 
 function renderLabs() {
-  const labs = getData(KEYS.labs, []);
+  const labs = getData(KEYS.labs, []).filter((lab) =>
+    (lab.subject || "data-science") === activeSubjectTrack
+  );
   const list = document.getElementById("labList");
 
   if (!labs.length) {
@@ -1170,6 +1343,7 @@ function bindAssignmentFeatures() {
       event.target.reset();
       document.getElementById("assignmentEditId").value = "";
       toast(index >= 0 ? "Assignment updated successfully." : "Assignment saved successfully.");
+      if (document.getElementById("score")?.classList.contains("active")) renderScore();
     }
   });
 }
@@ -1265,20 +1439,6 @@ function bindToolAndResourceFilters() {
     document.getElementById(id).addEventListener("change", renderTools);
   });
 
-  document.querySelectorAll("[data-tool-track]").forEach((button) => {
-    button.addEventListener("click", () => {
-      selectedToolTrack = button.dataset.toolTrack;
-      document.querySelectorAll("[data-tool-track]").forEach((trackButton) => {
-        const isActive = trackButton.dataset.toolTrack === selectedToolTrack;
-        trackButton.classList.toggle("active", isActive);
-        trackButton.setAttribute("aria-pressed", String(isActive));
-      });
-      document.getElementById("toolSearch").value = "";
-      document.getElementById("toolCategoryFilter").value = "All";
-      renderTools();
-    });
-  });
-
   ["resourceSearch", "resourceLanguageFilter", "resourceTypeFilter"].forEach((id) => {
     document.getElementById(id).addEventListener("input", renderResources);
     document.getElementById(id).addEventListener("change", renderResources);
@@ -1287,7 +1447,7 @@ function bindToolAndResourceFilters() {
 
 function renderTools() {
   const search = document.getElementById("toolSearch").value.toLowerCase().trim();
-  const toolSet = selectedToolTrack === "cloud-computing" ? cloudComputingTools : tools;
+  const toolSet = activeSubjectTrack === "cloud-computing" ? cloudComputingTools : tools;
   const categoryFilter = document.getElementById("toolCategoryFilter");
   const selectedCategory = categoryFilter.value;
   const categories = [...new Set(toolSet.map((tool) => tool.category))].sort();
@@ -1296,7 +1456,7 @@ function renderTools() {
   `).join("")}`;
   categoryFilter.value = categories.includes(selectedCategory) ? selectedCategory : "All";
   const category = categoryFilter.value;
-  document.querySelector("#tools .section-heading h2").textContent = selectedToolTrack === "cloud-computing"
+  document.querySelector("#tools .section-heading h2").textContent = activeSubjectTrack === "cloud-computing"
     ? "Cloud Computing Skills & Tools"
     : "Data Science Skills & Tools";
 
@@ -1315,19 +1475,35 @@ function renderTools() {
       <h3>${escapeHTML(tool.name)}</h3>
       <p>${escapeHTML(tool.description)}</p>
       <div class="action-row">
-        <a class="btn btn-primary" href="${tool.url}" target="_blank" rel="noopener">Open Tool</a>
-        <a class="btn btn-outline" href="${tool.docs}" target="_blank" rel="noopener">Documentation</a>
+        <a class="btn btn-primary track-tool-use" data-tool-subject="${activeSubjectTrack}" href="${tool.url}" target="_blank" rel="noopener">Open Tool</a>
+        <a class="btn btn-outline track-tool-use" data-tool-subject="${activeSubjectTrack}" href="${tool.docs}" target="_blank" rel="noopener">Documentation</a>
       </div>
     </article>
   `).join("") : `<div class="empty-state">No tools match the current search or category filter.</div>`;
+
+  container.querySelectorAll(".track-tool-use").forEach((link) => {
+    link.addEventListener("click", () =>
+      trackUsage("tools", link.dataset.toolSubject, link.closest(".content-card").querySelector("h3").textContent)
+    );
+  });
 }
 
 function renderResources() {
   const search = document.getElementById("resourceSearch").value.toLowerCase().trim();
-  const language = document.getElementById("resourceLanguageFilter").value;
+  const languageFilter = document.getElementById("resourceLanguageFilter");
+  const selectedLanguage = languageFilter.value;
   const type = document.getElementById("resourceTypeFilter").value;
+  const resourceSet = activeSubjectTrack === "cloud-computing" ? cloudComputingResources : resources;
+  const languages = [...new Set(resourceSet.map((resource) => resource.language))].sort();
+  languageFilter.innerHTML = `<option value="All">All Languages</option>${languages.map((languageName) => `
+    <option value="${escapeHTML(languageName)}">${escapeHTML(languageName)}</option>
+  `).join("")}`;
+  languageFilter.value = languages.includes(selectedLanguage) ? selectedLanguage : "All";
+  const language = languageFilter.value;
+  document.querySelector("#resources .section-heading h2").textContent =
+    activeSubjectTrack === "cloud-computing" ? "Cloud Computing Resources" : "Data Science Resources";
 
-  const filtered = resources.filter((resource) => {
+  const filtered = resourceSet.filter((resource) => {
     const matchesSearch = `${resource.title} ${resource.description} ${resource.language} ${resource.type}`.toLowerCase().includes(search);
     const matchesLanguage = language === "All" || resource.language === language;
     const matchesType = type === "All" || resource.type === type;
@@ -1345,14 +1521,15 @@ function renderResources() {
       <h3>${escapeHTML(resource.title)}</h3>
       <p>${escapeHTML(resource.description)}</p>
       <div class="action-row">
-        <button class="btn btn-outline resource-view" data-url="${resource.url}" data-title="${escapeHTML(resource.title)}">View Resource</button>
-        <a class="btn btn-primary" href="${resource.url}" target="_blank" rel="noopener">Open in New Tab</a>
+        <button class="btn btn-outline resource-view track-resource-use" data-resource-subject="${activeSubjectTrack}" data-url="${resource.url}" data-title="${escapeHTML(resource.title)}">View Resource</button>
+        <a class="btn btn-primary track-resource-use" data-resource-subject="${activeSubjectTrack}" href="${resource.url}" target="_blank" rel="noopener">Open in New Tab</a>
       </div>
     </article>
   `).join("") : `<div class="empty-state">No resources match the current search and filters.</div>`;
 
   container.querySelectorAll(".resource-view").forEach((button) => {
     button.addEventListener("click", () => {
+      trackUsage("resources", button.dataset.resourceSubject, button.dataset.title);
       document.getElementById("modalTitle").textContent = button.dataset.title;
       document.getElementById("modalBody").innerHTML = `
         <iframe src="${button.dataset.url}" title="${button.dataset.title}"></iframe>
@@ -1361,10 +1538,197 @@ function renderResources() {
       document.getElementById("previewModal").classList.remove("hidden");
     });
   });
+
+  container.querySelectorAll("a.track-resource-use").forEach((link) => {
+    link.addEventListener("click", () =>
+      trackUsage("resources", link.dataset.resourceSubject, link.closest(".content-card").querySelector("h3").textContent)
+    );
+  });
 }
 
 function getProfile() {
   return { ...defaultProfile, ...getData(KEYS.profile, {}) };
+}
+
+function renderCloudModules() {
+  const list = document.getElementById("cloudModuleList");
+  if (!list) return;
+  list.innerHTML = cloudComputingLessons.map((lesson) => `
+    <article class="list-item module-lesson">
+      <div class="list-item-title"><i class="fa-solid fa-cloud"></i><span>${escapeHTML(lesson.title)}</span></div>
+      <small>${escapeHTML(lesson.description)}</small>
+    </article>
+  `).join("");
+}
+
+function getUsageData() {
+  return getData(KEYS.usage, {
+    tools: { "data-science": 0, "cloud-computing": 0 },
+    resources: { "data-science": 0, "cloud-computing": 0 }
+  });
+}
+
+function trackUsage(type, subject, itemId) {
+  const usage = getUsageData();
+  if (!usage[type]) usage[type] = { "data-science": 0, "cloud-computing": 0 };
+  const key = subject === "cloud-computing" ? "cloud-computing" : "data-science";
+  usage[type][key] = (Number(usage[type][key]) || 0) + 1;
+  if (!usage.completedItems) usage.completedItems = {};
+  if (!usage.completedItems[type]) usage.completedItems[type] = {};
+  if (!Array.isArray(usage.completedItems[type][key])) usage.completedItems[type][key] = [];
+  if (!usage.completedItems[type][key].includes(itemId)) {
+    usage.completedItems[type][key].push(itemId);
+  }
+  saveData(KEYS.usage, usage);
+  if (document.getElementById("score")?.classList.contains("active")) renderScore();
+}
+
+function buildScoreCategories() {
+  const usage = getUsageData();
+  const assignments = getData(KEYS.assignments, []);
+  const completedAssignments = assignments.filter((assignment) =>
+    /completed|submitted|done/i.test(assignment.status || "")
+  ).length;
+  const getOpenedItems = (type, subject, availableItems) => {
+    const openedItems = usage.completedItems?.[type]?.[subject];
+    if (!Array.isArray(openedItems)) return 0;
+    const available = new Set(availableItems);
+    return new Set(openedItems.filter((itemId) => available.has(itemId))).size;
+  };
+  const trackedCategory = (name, total, completed, color) => ({
+    name,
+    total,
+    completed,
+    pending: total - completed,
+    percentage: completed / total * 100,
+    color
+  });
+  const categoriesWithoutTracking = (name, color) => ({
+    name,
+    total: null,
+    completed: null,
+    pending: null,
+    percentage: null,
+    color
+  });
+  const availableTools = {
+    "data-science": tools.map((tool) => tool.name),
+    "cloud-computing": cloudComputingTools.map((tool) => tool.name)
+  };
+  const availableResources = {
+    "data-science": resources.map((resource) => resource.title),
+    "cloud-computing": cloudComputingResources.map((resource) => resource.title)
+  };
+  const completedTools =
+    getOpenedItems("tools", "data-science", availableTools["data-science"]) +
+    getOpenedItems("tools", "cloud-computing", availableTools["cloud-computing"]);
+  const completedResources =
+    getOpenedItems("resources", "data-science", availableResources["data-science"]) +
+    getOpenedItems("resources", "cloud-computing", availableResources["cloud-computing"]);
+  const totalTools = availableTools["data-science"].length + availableTools["cloud-computing"].length;
+  const totalResources = availableResources["data-science"].length + availableResources["cloud-computing"].length;
+
+  return [
+    assignments.length
+      ? trackedCategory("Assignments", assignments.length, completedAssignments, "#0A7EA4")
+      : categoriesWithoutTracking("Assignments", "#0A7EA4"),
+    categoriesWithoutTracking("Projects", "#012C4E"),
+    trackedCategory("Tools", totalTools, completedTools, "#F4B860"),
+    trackedCategory("Resources", totalResources, completedResources, "#8DA9C4"),
+    categoriesWithoutTracking("Internships", "#1E4569"),
+    categoriesWithoutTracking("Hackathons", "#D7C17A"),
+    categoriesWithoutTracking("Job Preparation", "#123D63")
+  ];
+}
+
+function renderScore() {
+  const categories = buildScoreCategories();
+  const totalCompleted = categories.reduce((sum, category) => sum + (category.completed || 0), 0);
+  const breakdown = document.getElementById("scoreBreakdown");
+  breakdown.innerHTML = categories.map((category, index) => {
+    const hasData = category.total !== null;
+    const percentage = hasData ? category.percentage : 0;
+    const display = (value) => hasData ? value : "No Data";
+    return `
+      <article class="score-category">
+        <div class="score-category-heading">
+          <span class="usage-legend-swatch" style="background:${category.color}" aria-hidden="true"></span>
+          <h4>${category.name}</h4>
+          <strong>${hasData ? `${percentage.toFixed(1)}%` : "No Data"}</strong>
+        </div>
+        <div class="score-category-metrics">
+          <span>Total available: <strong>${display(category.total)}</strong></span>
+          <span>Completed: <strong>${display(category.completed)}</strong></span>
+          <span>Pending: <strong>${display(category.pending)}</strong></span>
+        </div>
+        ${hasData ? `
+          <div class="score-progress" role="progressbar" aria-label="${category.name} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage.toFixed(1)}">
+            <span style="width:${percentage}%;background:${category.color}"></span>
+          </div>
+        ` : `<p class="score-no-data">No completion activity is tracked for this category.</p>`}
+      </article>
+    `;
+  }).join("");
+
+  const legend = document.getElementById("usageLegend");
+  legend.innerHTML = categories.map((category) => {
+    const hasData = category.total !== null;
+    const share = totalCompleted && category.completed
+      ? `${(category.completed / totalCompleted * 100).toFixed(1)}% of completed activities`
+      : totalCompleted ? "0% of completed activities" : "No completed activity";
+    const progress = hasData
+      ? `${category.completed}/${category.total} complete (${category.percentage.toFixed(1)}%) · ${share}`
+      : "No Data";
+    return `<div class="usage-legend-item"><span class="usage-legend-swatch" style="background:${category.color}" aria-hidden="true"></span><span><strong>${category.name}</strong>: ${progress}</span></div>`;
+  }).join("");
+  document.getElementById("scoreEmptyState").hidden = totalCompleted > 0;
+
+  const canvas = document.getElementById("usagePieChart");
+  const context = canvas.getContext("2d");
+  const ratio = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth || 520;
+  const height = canvas.clientHeight || 350;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.clearRect(0, 0, width, height);
+
+  const centerX = width / 2;
+  const centerY = height / 2;
+  const radius = Math.min(width, height) * 0.36;
+  if (!totalCompleted) {
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    context.fillStyle = "#E6EDF3";
+    context.fill();
+    context.fillStyle = "#012C4E";
+    context.textAlign = "center";
+    context.font = "600 14px Arial, Helvetica, sans-serif";
+    context.fillText("No completed activities", centerX, centerY);
+    return;
+  }
+
+  let angle = -Math.PI / 2;
+  categories.forEach((category) => {
+    if (!category.completed) return;
+    const slice = category.completed / totalCompleted * Math.PI * 2;
+    context.beginPath();
+    context.moveTo(centerX, centerY);
+    context.arc(centerX, centerY, radius, angle, angle + slice);
+    context.closePath();
+    context.fillStyle = category.color;
+    context.fill();
+    const midpoint = angle + slice / 2;
+    const labelRadius = radius * 0.68;
+    context.fillStyle = category.color === "#F4B860" || category.color === "#D7C17A" ? "#012C4E" : "#FFFFFF";
+    context.font = "700 12px Arial, Helvetica, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(`${(category.completed / totalCompleted * 100).toFixed(1)}%`,
+      centerX + Math.cos(midpoint) * labelRadius,
+      centerY + Math.sin(midpoint) * labelRadius);
+    angle += slice;
+  });
 }
 
 function renderProfile() {
@@ -1404,9 +1768,11 @@ function renderProfile() {
 function renderAll() {
   renderIdentityStatus();
   renderModules();
+  renderCloudModules();
   renderLabs();
   renderTools();
   renderResources();
+  renderScore();
   renderProfile();
   updateStatistics();
 }

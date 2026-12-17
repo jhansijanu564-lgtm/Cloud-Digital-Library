@@ -34,26 +34,42 @@
         <button class="nav-item active" data-section="home">
           <i class="fa-solid fa-house"></i><span>Home</span>
         </button>
-        <button class="nav-item" data-section="modules">
-          <i class="fa-solid fa-book-open"></i><span>Subjects</span>
+        <button class="nav-item nav-parent" type="button" data-section="subjects" aria-expanded="false" aria-controls="subjectsSubmenu">
+          <i class="fa-solid fa-book-open"></i><span>Subjects</span><i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
         </button>
-        <button class="nav-item" data-section="labs">
-          <i class="fa-solid fa-flask"></i><span>Lab Experiments</span>
+        <div class="nav-submenu" id="subjectsSubmenu" hidden>
+          <button class="nav-subitem nav-subject-item" type="button" data-subject-nav="data-science" aria-expanded="false" aria-controls="dataScienceSubmenu">
+            <i class="fa-solid fa-chart-line"></i><span>Data Science</span><i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="nav-submenu nav-submenu-nested" id="dataScienceSubmenu" hidden>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="labs" data-subject="data-science">Lab Experiments</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="modules" data-subject="data-science">Modules</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="assignments" data-subject="data-science">Assignments</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="tools" data-subject="data-science">Tools</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="resources" data-subject="data-science">Resources</button>
+          </div>
+          <button class="nav-subitem nav-subject-item" type="button" data-subject-nav="cloud-computing" aria-expanded="false" aria-controls="cloudComputingSubmenu">
+            <i class="fa-solid fa-cloud"></i><span>Cloud Computing</span><i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="nav-submenu nav-submenu-nested" id="cloudComputingSubmenu" hidden>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="labs" data-subject="cloud-computing">Lab Experiments</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="modules" data-subject="cloud-computing">Modules</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="assignments" data-subject="cloud-computing">Assignments</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="tools" data-subject="cloud-computing">Tools</button>
+            <button class="nav-subitem nav-section-item" type="button" data-subject-section="resources" data-subject="cloud-computing">Resources</button>
+          </div>
+        </div>
+        <button class="nav-item" data-section="internships">
+          <i class="fa-solid fa-briefcase"></i><span>Internships</span>
         </button>
         <button class="nav-item" data-section="projects">
           <i class="fa-solid fa-diagram-project"></i><span>Projects</span>
         </button>
-        <button class="nav-item" data-section="assignments">
-          <i class="fa-solid fa-clipboard-check"></i><span>Assignments</span>
-        </button>
-        <button class="nav-item" data-section="tools">
-          <i class="fa-solid fa-screwdriver-wrench"></i><span>Tools</span>
-        </button>
         <button class="nav-item" data-section="hackathons">
           <i class="fa-solid fa-trophy"></i><span>Hackathons</span>
         </button>
-        <button class="nav-item" data-section="resources">
-          <i class="fa-solid fa-folder-tree"></i><span>Resources</span>
+        <button class="nav-item" data-section="score">
+          <i class="fa-solid fa-chart-pie"></i><span>Score</span>
         </button>
         <button class="nav-item" data-section="profile">
           <i class="fa-solid fa-user"></i><span>Profile</span>
@@ -185,26 +201,30 @@
     </section>
 
     <!-- SUBJECTS -->
-    <section class="page-section" id="modules">
+    <section class="page-section" id="subjects">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Learning Tracks</p>
           <h2>Subjects</h2>
-          <p>Choose Cloud Computing or Data Science to explore its five modules.</p>
         </div>
       </div>
+      <article class="section-card">
+        <h3><i class="fa-solid fa-book-open"></i> Explore your learning tracks</h3>
+        <p>Expand <strong>Subjects</strong> in the left sidebar, then choose Data Science or Cloud Computing to open its learning sections.</p>
+        <p><strong>Data Science</strong> brings together analytics and machine-learning modules, lab experiments, assignments, tools, and learning resources.</p>
+        <p><strong>Cloud Computing</strong> covers cloud infrastructure, platforms, and services, with its own modules, lab experiments, assignments, tools, and resources.</p>
+        <p>Each subject has its own separate content. Choose a section from that subject’s sidebar submenu to get started.</p>
+      </article>
+    </section>
 
-      <div class="track-selector" role="group" aria-label="Choose a subject">
-        <button class="track-option active" type="button" data-subject-track="data-science" aria-pressed="true">
-          <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
-          <span><strong>Data Science</strong><small>Analytics, statistics, and machine learning</small></span>
-        </button>
-        <button class="track-option" type="button" data-subject-track="cloud-computing" aria-pressed="false">
-          <i class="fa-solid fa-cloud" aria-hidden="true"></i>
-          <span><strong>Cloud Computing</strong><small>Infrastructure, platforms, and cloud services</small></span>
-        </button>
+    <!-- DATA SCIENCE SUBJECT -->
+    <section class="page-section" id="data-science">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Data Science</p>
+          <h2>Data Science</h2>
+        </div>
       </div>
-
       <div class="two-column-layout">
         <aside class="content-panel">
           <h3 id="subjectModuleHeading"><i class="fa-solid fa-list"></i> Data Science Modules</h3>
@@ -233,6 +253,20 @@
       </div>
     </section>
 
+    <!-- CLOUD COMPUTING SUBJECT -->
+    <section class="page-section" id="cloud-computing">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Cloud Computing</p>
+          <h2>Cloud Computing</h2>
+        </div>
+      </div>
+      <aside class="content-panel subject-module-panel">
+        <h3><i class="fa-solid fa-list"></i> Cloud Computing Modules</h3>
+        <div id="cloudModuleList" class="file-list"></div>
+      </aside>
+    </section>
+
     <!-- LABS -->
     <section class="page-section" id="labs">
       <div class="section-heading">
@@ -253,6 +287,7 @@
           <input type="hidden" id="labEditId" />
           <a
             class="external-link-box"
+            data-subject-content="data-science"
             href="https://github.com/jhansijanu564-lgtm/Data-Science-Project.git"
             target="_blank"
             rel="noopener noreferrer"
@@ -370,7 +405,7 @@
         </div>
       </div>
 
-      <div class="assignment-module-boxes">
+      <div class="assignment-module-boxes" data-subject-content="data-science">
         <a class="external-link-box" href="resources/assignments/module-1.pdf" target="_blank" rel="noopener noreferrer">
           <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
           <span>
@@ -396,6 +431,7 @@
           <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
         </a>
       </div>
+      <div class="empty-state" id="cloudAssignmentNotice" hidden>No Cloud Computing assignment materials have been added yet.</div>
     </section>
 
     <!-- TOOLS -->
@@ -404,19 +440,8 @@
         <div>
           <p class="eyebrow">Developer Toolkit</p>
           <h2>Skills &amp; Tools</h2>
-          <p>Select a track to explore its skills, tools, and official documentation.</p>
+          <p>Explore tools and official documentation for the selected subject.</p>
         </div>
-      </div>
-
-      <div class="track-selector" role="group" aria-label="Choose a skills and tools track">
-        <button class="track-option active" type="button" data-tool-track="data-science" aria-pressed="true">
-          <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
-          <span><strong>Data Science</strong><small>Programming, analysis, and machine learning</small></span>
-        </button>
-        <button class="track-option" type="button" data-tool-track="cloud-computing" aria-pressed="false">
-          <i class="fa-solid fa-cloud" aria-hidden="true"></i>
-          <span><strong>Cloud Computing</strong><small>Cloud platforms, infrastructure, and operations</small></span>
-        </button>
       </div>
 
       <div class="filter-bar">
@@ -481,7 +506,7 @@
         <div>
           <p class="eyebrow">Learning Hub</p>
           <h2>Resources</h2>
-          <p>Documentation, videos, datasets, courses, and open-source learning materials.</p>
+          <p>Browse subject-specific documentation, courses, and learning materials.</p>
         </div>
       </div>
 
@@ -489,16 +514,6 @@
         <input id="resourceSearch" type="search" placeholder="Search resources..." aria-label="Search resources" />
         <select id="resourceLanguageFilter" aria-label="Filter by language">
           <option value="All">All Languages</option>
-          <option value="Python">Python</option>
-          <option value="Java">Java</option>
-          <option value="C">C</option>
-          <option value="C++">C++</option>
-          <option value="R">R</option>
-          <option value="PyTorch">PyTorch</option>
-          <option value="Machine Learning">Machine Learning</option>
-          <option value="Data Visualization">Data Visualization</option>
-          <option value="Datasets">Datasets</option>
-          <option value="Open Source Data Science">Open Source Data Science</option>
         </select>
         <select id="resourceTypeFilter" aria-label="Filter by resource type">
           <option value="All">All Types</option>
@@ -511,6 +526,48 @@
       </div>
 
       <div id="resourceList" class="content-card-grid"></div>
+    </section>
+
+    <!-- INTERNSHIPS -->
+    <section class="page-section" id="internships">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Career Opportunities</p>
+          <h2>Internships</h2>
+          <p>Explore official platforms for student internships and entry-level opportunities.</p>
+        </div>
+      </div>
+      <div class="content-card-grid">
+        <article class="content-card"><div class="tag-row"><span class="tag">Professional Network</span></div><h3>LinkedIn Internships</h3><p>Search internships by role, location, company, and experience level.</p><div class="action-row"><a class="btn btn-primary" href="https://www.linkedin.com/jobs/internship-jobs/" target="_blank" rel="noopener noreferrer">Visit Website</a></div></article>
+        <article class="content-card"><div class="tag-row"><span class="tag">India · Student</span></div><h3>Internshala</h3><p>Find online and on-site internships across technology, management, and other fields.</p><div class="action-row"><a class="btn btn-primary" href="https://internshala.com/internships/" target="_blank" rel="noopener noreferrer">Visit Website</a></div></article>
+        <article class="content-card"><div class="tag-row"><span class="tag">India · Government</span></div><h3>AICTE Internship Portal</h3><p>Discover approved internship opportunities and training programs for students.</p><div class="action-row"><a class="btn btn-primary" href="https://internship.aicte-india.org/" target="_blank" rel="noopener noreferrer">Visit Website</a></div></article>
+        <article class="content-card"><div class="tag-row"><span class="tag">Competitions &amp; Jobs</span></div><h3>Unstop</h3><p>Explore internships, hiring challenges, competitions, and student opportunities.</p><div class="action-row"><a class="btn btn-primary" href="https://unstop.com/internships" target="_blank" rel="noopener noreferrer">Visit Website</a></div></article>
+        <article class="content-card"><div class="tag-row"><span class="tag">Startup Careers</span></div><h3>Wellfound</h3><p>Connect with startup companies and discover engineering and product internships.</p><div class="action-row"><a class="btn btn-primary" href="https://wellfound.com/jobs" target="_blank" rel="noopener noreferrer">Visit Website</a></div></article>
+        <article class="content-card"><div class="tag-row"><span class="tag">Job Search</span></div><h3>Indeed</h3><p>Search internships from employers and staffing partners across locations.</p><div class="action-row"><a class="btn btn-primary" href="https://www.indeed.com/q-internship-jobs.html" target="_blank" rel="noopener noreferrer">Visit Website</a></div></article>
+        <article class="content-card"><div class="tag-row"><span class="tag">India · Job Search</span></div><h3>Naukri</h3><p>Browse internship openings and graduate opportunities across industries.</p><div class="action-row"><a class="btn btn-primary" href="https://www.naukri.com/internship-jobs" target="_blank" rel="noopener noreferrer">Visit Website</a></div></article>
+      </div>
+    </section>
+
+    <!-- SCORE -->
+    <section class="page-section" id="score">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Activity Dashboard</p>
+          <h2>Overall Academic &amp; Career Progress</h2>
+          <p>Progress is based on activities tracked in this browser. Categories without completion tracking are marked No Data.</p>
+        </div>
+      </div>
+      <article class="section-card score-chart-card">
+        <h3>Share of Completed Activities</h3>
+        <canvas id="usagePieChart" aria-label="Pie chart showing each tracked category's share of completed activities" aria-describedby="usageLegend" role="img"></canvas>
+        <p id="scoreEmptyState" class="empty-state" hidden>No activities have been recorded yet. Open tools or resources, or update an assignment status to start tracking progress.</p>
+        <div id="usageLegend" class="usage-legend" aria-live="polite"></div>
+      </article>
+      <section class="score-details" aria-labelledby="scoreDetailsHeading">
+        <h3 id="scoreDetailsHeading">Detailed Score Breakdown</h3>
+        <div id="scoreBreakdown" class="score-breakdown"></div>
+        <p class="score-data-note">Tools and resources count unique items opened from this point forward. Older click totals do not identify individual items and are excluded to avoid double-counting.</p>
+      </section>
     </section>
 
     <!-- PROFILE -->
